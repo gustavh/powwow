@@ -14,6 +14,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "array.h"
 #include "charset.h"
 #include "width.h"
 
@@ -268,7 +269,7 @@ int main(void)
         { "ansi_x3.4-1968", CS_ASCII }, { "UTF-16", CS_UNKNOWN },
         { "UTF-8x", CS_UNKNOWN }, { "", CS_UNKNOWN },
     };
-    for (size_t i = 0; i < sizeof names / sizeof names[0]; ++i) {
+    for (size_t i = 0; i < ARRAY_SIZE(names); ++i) {
         enum charset cs = charset_lookup(names[i].name,
                                          strlen(names[i].name));
         if (cs != names[i].cs) {

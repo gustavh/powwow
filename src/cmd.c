@@ -29,6 +29,7 @@
 #include <unistd.h>
 #include <errno.h>
 
+#include "array.h"
 #include "defines.h"
 
 #ifdef HAVE_LIBDL
@@ -351,8 +352,7 @@ static void cmd_module(char *arg)
      * dlopen() below reports why the one in the last directory cannot be
      * loaded
      */
-    for (size_t pindex = 0; pindex < sizeof(prefixes) / sizeof(*prefixes);
-         ++pindex) {
+    for (size_t pindex = 0; pindex < ARRAY_SIZE(prefixes); ++pindex) {
         /* only <arg>.so: a file named <arg>, such as in the current
          * directory, is probably not a library */
         struct stat junk;
@@ -2735,7 +2735,7 @@ static void cmd_capture(char *arg)
         { "--pcap",   "pcap capture",   &pcapfile    },
         { "--pcap-raw", "raw pcap capture", &rawpcapfile },
     };
-    const size_t nkinds = sizeof kinds / sizeof kinds[0];
+    const size_t nkinds = ARRAY_SIZE(kinds);
     size_t kind = 0;
     for (size_t i = 1; i < nkinds; ++i) {
         size_t len = strlen(kinds[i].option);
@@ -3193,7 +3193,7 @@ static const struct {
 };
 
 /* the values of the options when powwow starts, their defaults */
-static bool option_defaults[sizeof options / sizeof *options];
+static bool option_defaults[ARRAY_SIZE(options)];
 
 /* the option 'i', whose default is a guess, the guess again: auto */
 static void option_auto(int i)
@@ -3698,17 +3698,15 @@ size_t setting_names(const char **names, size_t size)
         names[count++] = command_options[i].name;
     for (int i = 0; options[i].name != NULL; ++i)
         names[count++] = options[i].name;
-    for (size_t i = 0; i < sizeof other_settings / sizeof *other_settings; ++i)
+    for (size_t i = 0; i < ARRAY_SIZE(other_settings); ++i)
         names[count++] = other_settings[i];
-    for (size_t i = 0; i < sizeof number_settings / sizeof *number_settings;
-         ++i) {
+    for (size_t i = 0; i < ARRAY_SIZE(number_settings); ++i) {
         names[count++] = number_settings[i];
     }
-    for (size_t i = 0; i < sizeof hilite_settings / sizeof *hilite_settings;
-         ++i) {
+    for (size_t i = 0; i < ARRAY_SIZE(hilite_settings); ++i) {
         names[count++] = hilite_settings[i];
     }
-    for (size_t i = 0; i < sizeof file_settings / sizeof *file_settings; ++i)
+    for (size_t i = 0; i < ARRAY_SIZE(file_settings); ++i)
         names[count++] = file_settings[i];
     assert(count <= size);
     qsort(names, count, sizeof *names, compare_names);
@@ -3724,11 +3722,10 @@ enum setting_kind setting_kind(const char *name)
         if (strcmp(name, options[i].name) == 0)
             return options[i].own != NULL ? SETTING_ON_OFF_AUTO
                                           : SETTING_ON_OFF;
-    for (size_t i = 0; i < sizeof file_settings / sizeof *file_settings; ++i)
+    for (size_t i = 0; i < ARRAY_SIZE(file_settings); ++i)
         if (strcmp(name, file_settings[i]) == 0)
             return SETTING_FILE;
-    for (size_t i = 0; i < sizeof number_settings / sizeof *number_settings;
-         ++i) {
+    for (size_t i = 0; i < ARRAY_SIZE(number_settings); ++i) {
         if (strcmp(name, number_settings[i]) == 0)
             return SETTING_NUMBER;
     }

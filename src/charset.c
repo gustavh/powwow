@@ -11,6 +11,7 @@
 #include <string.h>
 #include <strings.h>
 
+#include "array.h"
 #include "charset.h"
 
 const char *charset_name(enum charset cs)
@@ -52,7 +53,7 @@ enum charset charset_lookup(const char *name, size_t len)
         { "csASCII",          CS_ASCII  },
     };
 
-    for (size_t i = 0; i < sizeof names / sizeof names[0]; ++i) {
+    for (size_t i = 0; i < ARRAY_SIZE(names); ++i) {
         if (strlen(names[i].name) == len
             && strncasecmp(names[i].name, name, len) == 0)
             return names[i].cs;

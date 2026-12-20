@@ -14,6 +14,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "array.h"
 #include "defines.h"
 #include "main.h"
 #include "tls.h"
@@ -297,7 +298,7 @@ static int cert_verify_callback(gnutls_session_t session)
     };
     unsigned cert_status = 0;
     int rc = gnutls_certificate_verify_peers(
-        session, data, sizeof data / sizeof data[0], &cert_status);
+        session, data, ARRAY_SIZE(data), &cert_status);
     if (rc == GNUTLS_E_NO_CERTIFICATE_FOUND) {
         message_printf("#peer did not send any certificate\n");
         return -1;
@@ -351,9 +352,7 @@ bool tls_upgrade(struct connsess *conn, const struct tls_options *tlsopt)
     /* without them, the certificates of servers cannot be verified */
     int certs = gnutls_certificate_set_x509_system_trust(tls->xcred);
     int error = certs;
-    for (size_t i = 0;
-         certs <= 0 && i < sizeof ca_files / sizeof ca_files[0];
-         ++i) {
+    for (size_t i = 0; certs <= 0 && i < ARRAY_SIZE(ca_files); ++i) {
         certs = gnutls_certificate_set_x509_trust_file(
             tls->xcred, ca_files[i], GNUTLS_X509_FMT_PEM);
     }

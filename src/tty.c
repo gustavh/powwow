@@ -21,6 +21,7 @@
 #include <time.h>
 #include <unistd.h>
 
+#include "array.h"
 #include "defines.h"
 
 #include <langinfo.h>
@@ -221,7 +222,7 @@ bool tty_guess_hyperlinks(void)
         return false;
     const char *program = getenv("TERM_PROGRAM");
     if (program != NULL) {
-        for (size_t i = 0; i < sizeof programs / sizeof *programs; ++i) {
+        for (size_t i = 0; i < ARRAY_SIZE(programs); ++i) {
             if (strcmp(program, programs[i]) == 0)
                 return true;
         }
@@ -229,7 +230,7 @@ bool tty_guess_hyperlinks(void)
         if (*program != '\0')
             return false;
     }
-    for (size_t i = 0; i < sizeof terms / sizeof *terms; ++i) {
+    for (size_t i = 0; i < ARRAY_SIZE(terms); ++i) {
         if (env_starts("TERM", terms[i]))
             return true;
     }
@@ -420,7 +421,7 @@ static void read_key_caps(void)
     if ((term == NULL || tgetent(tcbuf, term) != 1)
         && tgetent(tcbuf, "xterm") != 1)
         return;
-    for (size_t i = 0; i < sizeof(keys) / sizeof(*keys); ++i)
+    for (size_t i = 0; i < ARRAY_SIZE(keys); ++i)
         extract(keys[i].cap, keys[i].buf);
 }
 #endif
@@ -590,7 +591,7 @@ static bool key_is_bound(const char *label, const char *seq)
  */
 void tty_add_walk_binds(void)
 {
-    for (size_t i = 0; i < sizeof(walk_binds) / sizeof(*walk_binds); ++i) {
+    for (size_t i = 0; i < ARRAY_SIZE(walk_binds); ++i) {
         if (!key_is_bound(walk_binds[i].label, walk_binds[i].seq))
             add_keynode(walk_binds[i].label, walk_binds[i].seq, 0,
                         walk_binds[i].funct, walk_binds[i].command);
@@ -686,8 +687,7 @@ static const default_bind default_binds[] = {
  */
 void tty_add_initial_binds(void)
 {
-    for (size_t i = 0; i < sizeof(default_binds) / sizeof(*default_binds);
-         ++i) {
+    for (size_t i = 0; i < ARRAY_SIZE(default_binds); ++i) {
         if (*default_binds[i].seq != '\0'
             && !key_is_bound(default_binds[i].label, default_binds[i].seq))
             add_keynode(default_binds[i].label, default_binds[i].seq, 0,
@@ -735,8 +735,7 @@ void tty_add_new_binds(int version)
 
     char added[BUFSIZE] = "";
     size_t n = 0;
-    for (size_t i = 0; i < sizeof(default_binds) / sizeof(*default_binds);
-         ++i) {
+    for (size_t i = 0; i < ARRAY_SIZE(default_binds); ++i) {
         if (default_binds[i].since <= version
             || *default_binds[i].seq == '\0'
             || key_is_bound(default_binds[i].label, default_binds[i].seq))
@@ -790,10 +789,10 @@ void tty_add_missing_binds(void)
 {
     char added[BUFSIZE] = "";
     size_t len = 0;
-    add_missing_binds(default_binds, sizeof(default_binds)
-                      / sizeof(*default_binds), added, &len, sizeof(added));
-    add_missing_binds(walk_binds, sizeof(walk_binds) / sizeof(*walk_binds),
-                      added, &len, sizeof(added));
+    add_missing_binds(default_binds, ARRAY_SIZE(default_binds), added, &len,
+                      sizeof(added));
+    add_missing_binds(walk_binds, ARRAY_SIZE(walk_binds), added, &len,
+                      sizeof(added));
     if (len > 0)
         message_wrap(WRAP_CONT, "#default keys added: %s", added);
     else
@@ -805,13 +804,12 @@ void tty_add_missing_binds(void)
  */
 const default_bind *tty_default_bind(const char *label)
 {
-    for (size_t i = 0; i < sizeof(default_binds) / sizeof(*default_binds);
-         ++i) {
+    for (size_t i = 0; i < ARRAY_SIZE(default_binds); ++i) {
         if (strcmp(default_binds[i].label, label) == 0
             && *default_binds[i].seq != '\0')
             return &default_binds[i];
     }
-    for (size_t i = 0; i < sizeof(walk_binds) / sizeof(*walk_binds); ++i) {
+    for (size_t i = 0; i < ARRAY_SIZE(walk_binds); ++i) {
         if (strcmp(walk_binds[i].label, label) == 0)
             return &walk_binds[i];
     }

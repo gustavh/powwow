@@ -17,6 +17,7 @@
 #include <string.h>
 #include <strings.h>
 
+#include "array.h"
 #include "attr.h"
 
 struct style {
@@ -38,7 +39,7 @@ static const struct style styles[] = {
     { .name = "overline",      .flag = ATTR_OVERLINE,  .sgr = 53 },
 };
 
-#define N_STYLES (sizeof(styles) / sizeof(styles[0]))
+#define N_STYLES ARRAY_SIZE(styles)
 
 static_assert(ATTR_OVERLINE == 1 << (N_STYLES - 1),
               "styles[] must list every enum attr_flag");
@@ -59,7 +60,7 @@ static const struct style style_aliases[] = {
     { .name = "strikethrough", .flag = ATTR_STRIKE },
 };
 
-#define N_STYLE_ALIASES (sizeof(style_aliases) / sizeof(style_aliases[0]))
+#define N_STYLE_ALIASES ARRAY_SIZE(style_aliases)
 
 /*
  * lowercase are the ANSI colors, and with a capital first letter their

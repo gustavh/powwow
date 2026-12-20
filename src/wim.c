@@ -33,6 +33,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "array.h"
 #include "charset.h"
 #include "wim.h"
 
@@ -225,8 +226,7 @@ static size_t put_special(unsigned vk, bool shift, bool alt, bool ctrl,
                           char *t)
 {
     int mod = 1 + (shift ? 1 : 0) + (alt ? 2 : 0) + (ctrl ? 4 : 0);
-    for (size_t i = 0; i < sizeof special_keys / sizeof *special_keys;
-         ++i) {
+    for (size_t i = 0; i < ARRAY_SIZE(special_keys); ++i) {
         if (special_keys[i].vk != vk)
             continue;
         char final = special_keys[i].final;

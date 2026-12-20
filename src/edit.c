@@ -25,6 +25,7 @@
 #include <sys/time.h>
 #include <sys/types.h>
 
+#include "array.h"
 #include "defines.h"
 #include "main.h"
 #include "attr.h"
@@ -1155,7 +1156,7 @@ static void complete_reset(struct word_list *l, int arg, const char *args,
         "prompt", "substitute", "var",
     };
     if (arg == 0) {
-        for (size_t i = 0; i < sizeof(lists) / sizeof(*lists); ++i)
+        for (size_t i = 0; i < ARRAY_SIZE(lists); ++i)
             word_list_add(l, lists[i]);
     } else if (arg == 1 && strncmp(args, "bind ", 5) == 0) {
         word_list_add(l, "--missing");
@@ -1382,7 +1383,7 @@ static int capture_option_len(const char *s)
     static const char *const options[] = {
         "--telnet ", "--pcap ", "--pcap-raw "
     };
-    for (size_t i = 0; i < sizeof options / sizeof options[0]; ++i) {
+    for (size_t i = 0; i < ARRAY_SIZE(options); ++i) {
         size_t len = strlen(options[i]);
         if (strncmp(s, options[i], len) == 0)
             return len;
@@ -1449,10 +1450,9 @@ static int redirect_file(const char *name, int args)
         "emulate", "exe", "print", "send", "var"
     };
     size_t i = 0;
-    while (i < sizeof(readers) / sizeof(*readers)
-           && strcmp(readers[i], name) != 0)
+    while (i < ARRAY_SIZE(readers) && strcmp(readers[i], name) != 0)
         ++i;
-    if (i == sizeof(readers) / sizeof(*readers))
+    if (i == ARRAY_SIZE(readers))
         return -1;
     int p = args;
     if (strcmp(name, "var") == 0) {
@@ -1600,10 +1600,10 @@ static bool complete_command(void)
             last = true;
         } else {
             size_t i = 0;
-            while (i < sizeof(arg_completions) / sizeof(*arg_completions)
+            while (i < ARRAY_SIZE(arg_completions)
                    && strcmp(arg_completions[i].command, c->name) != 0)
                 ++i;
-            if (i == sizeof(arg_completions) / sizeof(*arg_completions))
+            if (i == ARRAY_SIZE(arg_completions))
                 return false;
 
             /* a file name is the rest of the line, which may have spaces */
@@ -2689,7 +2689,7 @@ static void group_list_add(const char *group, const char *subgroup, int count,
                            void *data)
 {
     struct group_list *l = data;
-    if (l->count < (int)(sizeof(l->entries) / sizeof(*l->entries))) {
+    if (l->count < (int)ARRAY_SIZE(l->entries)) {
         struct group_entry *e = &l->entries[l->count++];
         snprintf(e->group, sizeof(e->group), "%s", group);
         snprintf(e->subgroup, sizeof(e->subgroup), "%s", subgroup);
@@ -3270,7 +3270,7 @@ static bool charin_can_edit(function_str funct)
         yank_pop, transpose_chars, upcase_word, downcase_word,
         capitalize_word, redraw_line, insert_string, undo, redo,
     };
-    for (size_t i = 0; i < sizeof(editing) / sizeof(*editing); ++i) {
+    for (size_t i = 0; i < ARRAY_SIZE(editing); ++i) {
         if (funct == editing[i])
             return true;
     }

@@ -10,6 +10,7 @@
  *
  */
 
+#include "array.h"
 #include "defines.h"
 
 #include <assert.h>
@@ -529,7 +530,7 @@ bool file_name_allowed(const char *name)
         if (base > len)
             base = len;
         bool device = false;
-        for (size_t i = 0; i < sizeof devices / sizeof *devices; ++i) {
+        for (size_t i = 0; i < ARRAY_SIZE(devices); ++i) {
             if (base == 3 && strncasecmp(p, devices[i], 3) == 0)
                 device = true;
         }

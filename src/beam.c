@@ -27,6 +27,7 @@
 #include <sys/wait.h>
 #include <arpa/telnet.h>
 
+#include "array.h"
 #include "defines.h"
 #include "main.h"
 #include "utils.h"
@@ -497,7 +498,7 @@ static const struct {
     { "^Edit mudlle file",                     ".mud" },
     { "[.]([[:alpha:]][[:alnum:]]*)['\\\"]?$", ".$2" },
 };
-#define SUFFIX_DEFAULTS (sizeof(suffix_defaults) / sizeof(*suffix_defaults))
+#define SUFFIX_DEFAULTS ARRAY_SIZE(suffix_defaults)
 
 /* the default rule with the pattern 'pattern', or -1 */
 static int suffix_default(const char *pattern)

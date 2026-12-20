@@ -42,6 +42,7 @@
 #include <memory.h>
 #include <unistd.h>
 
+#include "array.h"
 #include "defines.h"
 
 #ifdef HAVE_GETOPT_LONG
@@ -420,7 +421,7 @@ static bool data_beside_program(char *dir, const char *argv0)
         "/../share/powwow", "/../Resources"
     };
     bool found = false;
-    for (size_t i = 0; !found && i < sizeof(beside) / sizeof(*beside); ++i) {
+    for (size_t i = 0; !found && i < ARRAY_SIZE(beside); ++i) {
         /* without the .., as it is shown */
         char path[BUFSIZE];
         snprintf(path, sizeof(path), "%s%s", real, beside[i]);
@@ -490,8 +491,8 @@ static const struct option longopts[] = {
  */
 static bool print_completion_of(const char *shell)
 {
-    const char *options[2 * sizeof longopts / sizeof *longopts];
-    char names[2 * sizeof longopts / sizeof *longopts][32];
+    const char *options[2 * ARRAY_SIZE(longopts)];
+    char names[2 * ARRAY_SIZE(longopts)][32];
     size_t count = 0;
     for (const struct option *o = longopts; o->name != NULL; ++o) {
 #ifndef __CYGWIN__

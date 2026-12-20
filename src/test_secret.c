@@ -13,6 +13,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "array.h"
 #include "defines.h"
 #include "secret.h"
 #include "sha256.h"
@@ -68,7 +69,7 @@ static void test_sha256(void)
         { "a", 1000000,
           "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0" },
     };
-    for (size_t i = 0; i < sizeof(tests) / sizeof(tests[0]); ++i) {
+    for (size_t i = 0; i < ARRAY_SIZE(tests); ++i) {
         char hex[65];
         sha256_hex(tests[i].text, strlen(tests[i].text), tests[i].repeat,
                    hex);

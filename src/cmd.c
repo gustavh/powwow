@@ -2348,8 +2348,8 @@ static void cmd_var(char *arg)
     if (real_error() || arg == NULL)
         return;
 
+    char buf2[BUFSIZE];         /* what <file or !command reads */
     if (from != 0) {
-        char buf2[BUFSIZE];
         FILE *fp = (from == '!') ? shell_popen(arg, "r") : fopen(arg, "r");
         if (fp == NULL) {
             wrap_printf("#var: #error opening " LQUOTE "%s" RQUOTE, arg);

@@ -1,5 +1,5 @@
 # Process this file with autoconf to produce a configure script.
-AC_INIT([powwow],[2.0.1])
+AC_INIT([powwow],[2.0.2-dev])
 AM_INIT_AUTOMAKE([foreign -Wall])
 
 AC_CONFIG_HEADERS([config.h])

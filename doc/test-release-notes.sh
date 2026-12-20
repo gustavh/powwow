@@ -16,13 +16,16 @@ notes=${srcdir:-.}/release-notes.md
     echo 'release-notes.md is empty' >&2
     exit 1
 }
-links=$(perl -ne 's/`[^`]*`//g; print "$.: $_" if /#\d|@\w/' "$notes")
+# the code of a line, from a run of backticks to a run as long, such as
+# `#bind` or ``C-` ``, taken out
+code='s/(`+)(?!`).*?(?<!`)\1(?!`)//g;'
+links=$(perl -ne "$code"' print "$.: $_" if /#\d|@\w/' "$notes")
 if [ -n "$links" ]; then
     echo "$links" >&2
     echo 'release-notes.md: put #<digit> and @<name> in code, as `#1`' >&2
     exit 1
 fi
-split=$(perl -ne 'print "$.: $_" if tr/`// % 2' "$notes")
+split=$(perl -ne "$code"' print "$.: $_" if /`/' "$notes")
 if [ -n "$split" ]; then
     echo "$split" >&2
     echo 'release-notes.md: keep code on one line, as `#option links`' >&2

@@ -5,7 +5,11 @@
 #ifndef _DEFINES_H_
 #define _DEFINES_H_
 
+/* powwow's own configuration, which modules built outside its source
+ * tree, against the installed headers, do without */
+#ifdef HAVE_CONFIG_H
 #include "../config.h"
+#endif
 
 #include <assert.h>
 #include <limits.h>
@@ -203,9 +207,9 @@ typedef struct triggernode {
     bool active;
     int type;                           /* ACTION_WEAK or ACTION_REGEXP */
     char *pattern;
-#ifdef USE_REGEXP
-    void *regexp;                       /* 0 if type == ACTION_WEAK */
-#endif
+    void *regexp;                       /* NULL if type == ACTION_WEAK or
+                                         * without USE_REGEXP, which the
+                                         * headers of modules lack */
     char *group;
 } triggernode;
 

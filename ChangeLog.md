@@ -11,6 +11,8 @@ The user-visible changes in each release; those up to 1.3.2 are in
 
 ### Bug fixes
 
+* Fixed the installed headers needing `config.h`, which only the source
+  tree of powwow has, so that modules built outside it compile again.
 * Fixed `#var $x=<file` and `#var $x=!command` taking the text they read
   from memory no longer kept for it, which could give a wrong value.
 * Fixed a backtick escaping the `;`, `=` or space after it, unlike what

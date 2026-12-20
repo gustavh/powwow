@@ -149,9 +149,10 @@ static const struct io_fns tls_io_fns = {
  * read from the socket for GnuTLS, keeping what the MUD sends first, for
  * the message when the handshake fails
  */
-static ssize_t tls_pull(gnutls_transport_ptr_t ptr, void *data, size_t len)
+static ssize_t tls_pull(gnutls_transport_ptr_t transport, void *data,
+                        size_t len)
 {
-    struct tls *tls = ptr;
+    struct tls *tls = transport;
     ssize_t l = recv(tls->fd, data, len, 0);
     if (l > 0 && !tls->session_ok) {
         size_t n = MIN2((size_t)l,
@@ -162,9 +163,9 @@ static ssize_t tls_pull(gnutls_transport_ptr_t ptr, void *data, size_t len)
     return l;
 }
 
-static int tls_pull_timeout(gnutls_transport_ptr_t ptr, unsigned ms)
+static int tls_pull_timeout(gnutls_transport_ptr_t transport, unsigned ms)
 {
-    const struct tls *tls = ptr;
+    const struct tls *tls = transport;
     return gnutls_system_recv_timeout(tls->fd_ptr, ms);
 }
 

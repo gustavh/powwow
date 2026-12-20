@@ -174,7 +174,8 @@ int key_name(char *buf, size_t size, unsigned char c)
 
 /*
  * write the names of the 'len' keys of 'seq', as "C-x 8", into 'buf' of
- * 'size' bytes, as many as fit whole
+ * 'size' bytes, as many as fit whole; a character of UTF-8 is a key of
+ * its own, written as itself, or as U+XXXX if it is not printable
  */
 void key_names(const char *seq, int len, char *buf, size_t size)
 {
@@ -184,12 +185,23 @@ void key_names(const char *seq, int len, char *buf, size_t size)
         size_t start = n;
         if (i > 0 && n + 1 < size)
             buf[n++] = ' ';
-        size_t w = key_name(buf + n, size - n, seq[i]);
+        uint32_t cp;
+        int bytes = ((unsigned char)seq[i] > ASCII_MAX
+                     ? utf8_get(seq + i, len - i, &cp)
+                     : 1);
+        size_t w;
+        if (bytes == 1)
+            w = key_name(buf + n, size - n, seq[i]);
+        else if (cp_printable(cp))
+            w = snprintf(buf + n, size - n, "%.*s", bytes, seq + i);
+        else
+            w = snprintf(buf + n, size - n, "U+%04lX", (unsigned long)cp);
         if (n + w >= size) {
             buf[start] = '\0';
             break;
         }
         n += w;
+        i += bytes - 1;
     }
 }
 

@@ -1439,6 +1439,13 @@ if [ -n "$utf8" ]; then
 "
     has 'ǅungla Οδος 12Ab!'
 
+    run --bind '#bind names a key of UTF-8 as its character' \
+        '#bind foo=bar' "${esc}$(printf '\303\241')"
+    has '#please press the key "foo" : Esc á'
+    run --bind '#bind names a key of UTF-8 not printable by its code point' \
+        '#bind foo=bar' "${esc}$(printf '\342\200\256')"
+    has '#please press the key "foo" : Esc U+202E'
+
     # C-b and C-f draw the e first, so that the accent joins its cell
     run 'a combining character typed after its base draws them again' '' \
         "$(printf 'e\002\006\314\201\025')"

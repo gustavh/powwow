@@ -16,6 +16,9 @@ The user-visible changes in each release; those up to 1.3.2 are in
 * `#bind` and the keys typed so far name `Backspace`, `Tab`, `Ret`,
   `LF`, `Esc` and `Space` as the key bindings do, as `Esc Backspace`
   rather than `esc del`.
+* Characters of UTF-8 in the keys that `#bind` and the keys typed so
+  far name are written as themselves, as `Esc á`, or as `U+202E` if they
+  are not printable, rather than as the octal codes of their bytes.
 
 ## Changes from 2.0.0 to 2.0.1
 

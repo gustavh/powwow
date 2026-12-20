@@ -9,6 +9,10 @@
 
 /* number of terminal columns used to display 'cp' */
 int cp_width(uint32_t cp);
+/* is 'cp' shown as itself, at least one column wide, in the locale's
+ * charset: not a control, a zero width character or one the C library
+ * does not know? */
+bool cp_printable(uint32_t cp);
 /* number of terminal columns used to display 'len' bytes of UTF-8,
  * skipping ANSI escape sequences */
 int utf8_width(const char *s, size_t len);

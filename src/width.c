@@ -33,10 +33,9 @@ enum {
     UNICODE_REGIONAL_Z = 0x1f1ff        /* LETTER A to Z, of flags */
 };
 
-int cp_width(uint32_t cp)
+/* the width that the C library gives 'cp', -1 if it does not know it */
+static int library_width(uint32_t cp)
 {
-    if (cp < ' ' || cp == ASCII_DEL)
-        return 0;               /* control characters */
 #if WCHAR_MAX < UNICODE_MAX
     /* a wchar_t of 16 bits, as on Cygwin, cannot hold the characters
      * above U+FFFF, such as most emoji: wcswidth() takes them as their
@@ -45,16 +44,28 @@ int cp_width(uint32_t cp)
         const wchar_t utf16[] = {
             (wchar_t)utf16_high(cp), (wchar_t)utf16_low(cp)
         };
-        int w = wcswidth(utf16, 2);
-        return w >= 0 ? w : 1;
+        return wcswidth(utf16, 2);
     }
 #endif
-    int w = wcwidth((wchar_t)cp);
+    return wcwidth((wchar_t)cp);
+}
+
+int cp_width(uint32_t cp)
+{
+    if (cp < ' ' || cp == ASCII_DEL)
+        return 0;               /* control characters */
+    int w = library_width(cp);
     if (w >= 0)
         return w;
     if (unicode_is_c1(cp))
         return 0;               /* C1 control characters */
     return 1;                   /* shown as '?' by the tty layer */
+}
+
+bool cp_printable(uint32_t cp)
+{
+    return (cp >= ' ' && cp != ASCII_DEL && !unicode_is_c1(cp)
+            && library_width(cp) > 0);
 }
 
 /* a combining character, or one not shown, as a zero width space */

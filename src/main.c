@@ -1082,13 +1082,14 @@ static void key_names(const char *seq, int len, char *buf, size_t size)
     *buf = '\0';
     for (int i = 0; i < len && n + 8 < size; ++i) {
         unsigned char c = seq[i];
-        const char *sep = i > 0 ? " " : "";
+        if (i > 0)
+            buf[n++] = ' ';
         if (c == ASCII_ESC)
-            n += snprintf(buf + n, size - n, "%sESC", sep);
+            n += snprintf(buf + n, size - n, "ESC");
         else if (c < ' ')
-            n += snprintf(buf + n, size - n, "%sC-%c", sep, c + '`');
+            n += tty_ctrl_name(buf + n, size - n, c);
         else
-            n += snprintf(buf + n, size - n, "%s%c", sep, c);
+            n += snprintf(buf + n, size - n, "%c", c);
     }
 }
 

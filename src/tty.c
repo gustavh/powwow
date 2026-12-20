@@ -147,6 +147,16 @@ static bool tty_started;        /* ttybsave holds the state to restore */
 static bool tty_gone = false;
 
 /*
+ * write the name of the control code 'c', as "C-a" for 1, into 'buf' of
+ * 'size' bytes; return the length of the name, as snprintf
+ */
+int tty_ctrl_name(char *buf, size_t size, unsigned char c)
+{
+    assert(c < ' ');
+    return snprintf(buf, size, "C-%c", c + 'a' - 1);
+}
+
+/*
  * the name of the interrupt key of the terminal, as C-c, which stops the
  * running command and, pressed again, quits powwow
  */
@@ -157,7 +167,7 @@ const char *tty_intr_key(void)
     if (c == _POSIX_VDISABLE)
         return "the interrupt key";
     if (c < ' ')
-        snprintf(name, sizeof(name), "C-%c", c + '`');
+        tty_ctrl_name(name, sizeof(name), c);
     else if (c == ASCII_DEL)
         return "Backspace";
     else

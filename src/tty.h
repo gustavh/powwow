@@ -17,6 +17,7 @@ void tty_use_locale(void);
 void tty_start(void);
 void tty_quit(void);
 void tty_special_keys(void);
+int tty_ctrl_name(char *buf, size_t size, unsigned char c);
 const char *tty_intr_key(void);
 bool tty_sig_winch_bottomhalf(void);
 int tty_window_lines(void);

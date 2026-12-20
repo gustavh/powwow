@@ -5,6 +5,12 @@ The user-visible changes in each release; those up to 1.3.2 are in
 
 ## Changes from 2.0.1 to 2.0.2 (unreleased)
 
+### Bug fixes
+
+* Fixed a backtick escaping the `;`, `=` or space after it, unlike what
+  the manual says: ``say `;look`` and ``x\`;y`` are two commands, and
+  ``#action >a hello \`=…`` defines an action.
+
 ## Changes from 2.0.0 to 2.0.1
 
 * On macOS, `powwow.app` opens the `.powwow` files, as the launcher does

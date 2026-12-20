@@ -3808,6 +3808,17 @@ run 'action pattern with an escaped $ and &' \
 has 'bought bread'
 has 'follow north'
 
+run 'a separator after a backtick is not escaped' \
+    '#print one\`;#print two
+#print three`;#print four
+#action >a ^$1 tells you hello \`=#print heard $1
+#emulate bob tells you hello \\'
+has 'one\'
+has 'two'
+has 'three`'
+has 'four'
+has 'heard bob'
+
 run 'action pattern longer than a buffer' '#($v = "x" * 5000)
 #action >a ${v}=#print ("matched")
 #emulate y

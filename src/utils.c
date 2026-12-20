@@ -232,35 +232,34 @@ char *(first_regular)(const char *p, char c)
     bool quotes = false;
     int paren = 0, braces = 0;
 
-    while (*p != '\0' && (*p != c || quotes || paren > 0 || braces > 0)) {
-        bool escaped = false;
+    while (*p != '\0') {
         if (*p == ESC) {
             while (*p == ESC)
                 ++p;
-            escaped = true;
-        }
-        if (*p == ESC2) {
-            while (*p == ESC2)
+            if (*p == ESC2) {
+                /* the backslashes do not escape the next character */
+                while (*p == ESC2)
+                    ++p;
+            } else if (*p != '\0') {
                 ++p;
-            escaped = false;
-        }
-        if (*p == '\0')
-            break;
-        if (!escaped) {
-            if (quotes) {
-                if (*p == '\"')
-                    quotes = false;
-            } else if (*p == '\"') {
-                quotes = true;
-            } else if (*p == ')') {
-                --paren;
-            } else if (*p == '(') {
-                ++paren;
-            } else if (*p == '}') {
-                --braces;
-            } else if (*p == '{') {
-                ++braces;
             }
+            continue;
+        }
+        if (*p == c && !quotes && paren <= 0 && braces <= 0)
+            break;
+        if (quotes) {
+            if (*p == '\"')
+                quotes = false;
+        } else if (*p == '\"') {
+            quotes = true;
+        } else if (*p == ')') {
+            --paren;
+        } else if (*p == '(') {
+            ++paren;
+        } else if (*p == '}') {
+            --braces;
+        } else if (*p == '{') {
+            ++braces;
         }
         ++p;
     }

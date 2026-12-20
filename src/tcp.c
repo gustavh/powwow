@@ -127,20 +127,20 @@ static void charset_request_subopt(connsess *conn, const char *str,
     }
 
     if (chosen == NULL) {
-        static const char reject[] = {
+        static const unsigned char reject[] = {
             IAC, SB, TELOPT_CHARSET, CHARSET_REJECTED, IAC, SE
         };
         tcp_raw_write(conn, reject, sizeof reject);
         return;
     }
 
-    static const char head[] = {
+    static const unsigned char head[] = {
         IAC, SB, TELOPT_CHARSET, CHARSET_ACCEPTED
     };
     tcp_raw_write(conn, head, sizeof head);
     /* echo the server's spelling of the name */
     tcp_write_escape_iac(conn, chosen, chosen_len);
-    static const char tail[] = { IAC, SE };
+    static const unsigned char tail[] = { IAC, SE };
     tcp_raw_write(conn, tail, sizeof tail);
 
     tcp_set_charset(conn, chosen_cs, "negotiated");
@@ -184,12 +184,12 @@ static void maybe_send_charset_request(connsess *conn)
     if ((conn->cs_flags & need) != need || (conn->cs_flags & CS_REQ_SENT))
         return;
 
-    static const char head[] = {
+    static const unsigned char head[] = {
         IAC, SB, TELOPT_CHARSET, CHARSET_REQUEST
     };
     static const char utf8_first[] = ";UTF-8;ISO-8859-1;US-ASCII";
     static const char latin1_first[] = ";ISO-8859-1;UTF-8;US-ASCII";
-    static const char tail[] = { IAC, SE };
+    static const unsigned char tail[] = { IAC, SE };
 
     tcp_raw_write(conn, head, sizeof head);
     if (conn->prefer_utf8)
@@ -299,10 +299,10 @@ static void send_terminal_type(connsess *conn)
     if (conn->ttype_sent < 2)
         ++conn->ttype_sent;
 
-    static const char head[] = { IAC, SB, TELOPT_TTYPE, SUBOPT_IS };
+    static const unsigned char head[] = { IAC, SB, TELOPT_TTYPE, SUBOPT_IS };
     tcp_raw_write(conn, head, sizeof head);
     tcp_write_escape_iac(conn, buf, strlen(buf));
-    static const char tail[] = { IAC, SE };
+    static const unsigned char tail[] = { IAC, SE };
     tcp_raw_write(conn, tail, sizeof tail);
 #ifdef TELOPTS
     tty_printf("[sent SB TERMINAL TYPE IS %s]\n", buf);
@@ -406,10 +406,10 @@ static void environ_add_var(connsess *conn, char *buf, size_t size,
 static void send_environ(connsess *conn, char cmd, const char *buf,
                          size_t len)
 {
-    const char head[] = { IAC, SB, TELOPT_NEW_ENVIRON, cmd };
+    const unsigned char head[] = { IAC, SB, TELOPT_NEW_ENVIRON, cmd };
     tcp_raw_write(conn, head, sizeof head);
     tcp_write_escape_iac(conn, buf, len);
-    static const char tail[] = { IAC, SE };
+    static const unsigned char tail[] = { IAC, SE };
     tcp_raw_write(conn, tail, sizeof tail);
 }
 
@@ -584,7 +584,7 @@ static void flush_held(void)
 }
 
 /* write to 'conn', or hold it if holding, after what is held already */
-static void internal_tcp_raw_write(connsess *conn, const char *data,
+static void internal_tcp_raw_write(connsess *conn, const void *data,
                                    size_t len)
 {
     if (!holding) {
@@ -608,7 +608,7 @@ static void internal_tcp_raw_write(connsess *conn, const char *data,
  */
 static void sendopt(connsess *conn, byte what, byte opt)
 {
-    const char buf[] = { IAC, what, opt };
+    const unsigned char buf[] = { IAC, what, opt };
     internal_tcp_raw_write(conn, buf, sizeof buf);
 
 #ifdef TELOPTS
@@ -1390,13 +1390,15 @@ void tcp_write_chars(connsess *conn, const char *data, size_t len)
  */
 void tcp_write_tty_size(connsess *conn)
 {
-    static const char head[] = { IAC, SB, TELOPT_NAWS };
+    static const unsigned char head[] = { IAC, SB, TELOPT_NAWS };
     tcp_raw_write(conn, head, sizeof head);
 
-    char size[] = { cols >> 8, cols & 0xff, lines >> 8, lines & 0xff };
+    unsigned char size[] = {
+        cols >> 8, cols & 0xff, lines >> 8, lines & 0xff
+    };
     tcp_write_escape_iac(conn, size, sizeof size);
 
-    static const char tail[] = { IAC, SE };
+    static const unsigned char tail[] = { IAC, SE };
     tcp_raw_write(conn, tail, sizeof tail);
 
 #ifdef TELOPTS
@@ -1799,7 +1801,7 @@ int tcp_keepalive(void)
         due.tv_sec += keepalive;
         long left = diff_vtime(&due, &now);
         if (left <= 0) {
-            static const char nop[] = { IAC, NOP };
+            static const unsigned char nop[] = { IAC, NOP };
             tcp_raw_write(conn, nop, sizeof nop);
             /* also if it failed, not again at once */
             conn->last_sent = now;

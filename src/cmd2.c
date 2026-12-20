@@ -1108,11 +1108,15 @@ char *seq_name(char *seq, int len)
     return buf;
 }
 
-/* does a key binding start with the 'len' bytes of 'seq', and go on? */
-static bool starts_binding(const char *seq, int len)
+/*
+ * does a key binding other than 'except' start with the 'len' bytes of
+ * 'seq', and go on?
+ */
+static bool starts_binding(const char *seq, int len, const keynode *except)
 {
     for (const keynode *p = keydefs; p != NULL; p = p->next) {
-        if (p->seqlen > len && memcmp(p->sequence, seq, len) == 0)
+        if (p != except && p->seqlen > len
+            && memcmp(p->sequence, seq, len) == 0)
             return true;
     }
     return false;
@@ -1120,9 +1124,11 @@ static bool starts_binding(const char *seq, int len)
 
 /*
  * read a single escape sequence from the keyboard
- * prompting user for it; return static pointer
+ * prompting user for it; return static pointer; keys that only the
+ * binding 'except', which is being rebound, starts with do not wait for
+ * more
  */
-static char *read_seq(char *name, int *len)
+static char *read_seq(char *name, int *len, const keynode *except)
 {
     static char seq[CAPLEN];
 
@@ -1140,7 +1146,7 @@ static char *read_seq(char *name, int *len)
         seq[i++] = tmp;
         while (i < CAPLEN - 1 && (tmp = get_one_char(KBD_TIMEOUT)) >= 0)
             seq[i++] = tmp;
-    } while (i < CAPLEN - 1 && starts_binding(seq, i));
+    } while (i < CAPLEN - 1 && starts_binding(seq, i, except));
     *len = i;
     char names[CAPLEN * sizeof("Backspace ")];
     key_names(seq, i, names, sizeof(names));
@@ -1285,7 +1291,7 @@ void show_binds(bool edit)
 static void define_new_key(char *name, char *command)
 {
     int seqlen;
-    char *seq = read_seq(name, &seqlen);
+    char *seq = read_seq(name, &seqlen, NULL);
     if (seq == NULL)
         return;
 
@@ -1455,7 +1461,7 @@ void parse_rebind(char *arg)
     char rawseq[CAPLEN];
     int seqlen;
     if (*seq == '\0') {
-        seq = read_seq(arg, &seqlen);
+        seq = read_seq(arg, &seqlen, *kp);
         if (seq == NULL)
             return;
     } else {

@@ -1721,6 +1721,19 @@ name='#rebind waits for the rest of a key after a prefix such as C-x'
 sed -e "s/$esc/<ESC>/g" -e "s/$cr//g" "$tmp/raw" > "$tmp/out"
 has '#redefined key: C-x-8-e-e ^X8ex=&insert-emoji'
 
+# the keys that only the key rebound starts with
+name='#rebind makes a key shorter'
+: > "$tmp/raw"
+{
+    printf '#bind foo ^Xab=bar\n#rebind foo\n'
+    wait_for '#please press the key'
+    printf '\030a'
+    wait_for '#redefined key'
+    printf '#quit\n'
+} | "$POWWOW" > "$tmp/raw" 2>&1
+sed -e "s/$esc/<ESC>/g" -e "s/$cr//g" "$tmp/raw" > "$tmp/out"
+has '#redefined key: foo ^Xa=bar'
+
 if [ "$(getconf LONG_BIT)" -ge 64 ]; then
     run '#var numbers beyond int' '#var @x=3000000000
 #print (@x)

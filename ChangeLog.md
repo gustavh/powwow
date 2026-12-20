@@ -10,6 +10,9 @@ The user-visible changes in each release; those up to 1.3.2 are in
 * Fixed a backtick escaping the `;`, `=` or space after it, unlike what
   the manual says: ``say `;look`` and ``x\`;y`` are two commands, and
   ``#action >a hello \`=…`` defines an action.
+* Named the control keys that are not letters, such as `C-]` and `C-@`,
+  correctly in the keys typed so far and the message of `#interrupted`,
+  rather than as `C-}` and ``C-` ``.
 
 ## Changes from 2.0.0 to 2.0.1
 

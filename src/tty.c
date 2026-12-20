@@ -147,13 +147,14 @@ static bool tty_started;        /* ttybsave holds the state to restore */
 static bool tty_gone = false;
 
 /*
- * write the name of the control code 'c', as "C-a" for 1, into 'buf' of
- * 'size' bytes; return the length of the name, as snprintf
+ * write the name of the control code 'c', as "C-a" for 1 or "C-@" for 0,
+ * into 'buf' of 'size' bytes; return the length of the name, as snprintf
  */
 int tty_ctrl_name(char *buf, size_t size, unsigned char c)
 {
     assert(c < ' ');
-    return snprintf(buf, size, "C-%c", c + 'a' - 1);
+    return snprintf(buf, size, "C-%c",
+                    (c >= 1 && c <= 26 ? c + 'a' - 1 : c | '@'));
 }
 
 /*

@@ -2214,6 +2214,19 @@ name='the keys typed so far are shown again after a message'
 sed -n '/later/,$p' "$tmp/raw" | grep -q 'C-x-' \
     || fail 'expected C-x- after the message'
 
+# the keys typed so far, shown after a second, name a control code that
+# is not a letter by its character, as C-] for 035
+name='the keys typed so far name C-] by its character'
+: > "$tmp/raw"
+{
+    printf '#bind foo ^]x=#print ("y")\n'
+    sleep 0.3
+    printf '\035'
+    sleep 1.5
+    printf '\007#quit\n'
+} | "$POWWOW" > "$tmp/raw" 2>&1
+grep -Fq 'C-]-' "$tmp/raw" || fail 'expected C-]-'
+
 # resumed after C-z, in a shell with job control in tmux, the input line
 # and the cursor are at the bottom, also after the line took two rows and
 # then one again

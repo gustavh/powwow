@@ -113,7 +113,6 @@ const char *tty_clreoscr = clreoscr;
 int tty_read_fd = 0;
 static bool wrapglitch = false;
 
-static FILE *tty_read_stream;
 static int orig_read_fd_fl;
 static struct {
     mbstate_t mbstate;              /* multibyte output shift state */
@@ -433,7 +432,6 @@ static void read_key_caps(void)
  */
 void tty_bootstrap(bool terminal)
 {
-    tty_read_stream = stdin;
     /* already for the banner, before tty_start() */
     tty_write_state.utf8 = tty_locale_utf8();
 

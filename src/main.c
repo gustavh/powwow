@@ -1072,27 +1072,6 @@ static int typed_hint_wait(void)
     return waited >= TYPED_HINT_DELAY ? 0 : TYPED_HINT_DELAY - (int)waited;
 }
 
-/*
- * write the names of the 'len' keys of 'seq', as "C-x 8", into 'buf' of
- * 'size' bytes, leaving room for a few more
- */
-static void key_names(const char *seq, int len, char *buf, size_t size)
-{
-    size_t n = 0;
-    *buf = '\0';
-    for (int i = 0; i < len && n + 8 < size; ++i) {
-        unsigned char c = seq[i];
-        if (i > 0)
-            buf[n++] = ' ';
-        if (c == ASCII_ESC)
-            n += snprintf(buf + n, size - n, "ESC");
-        else if (c < ' ')
-            n += tty_ctrl_name(buf + n, size - n, c);
-        else
-            n += snprintf(buf + n, size - n, "%c", c);
-    }
-}
-
 /* show the keys typed so far after the input line, as "C-x 8-" */
 static void show_typed_hint(void)
 {

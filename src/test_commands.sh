@@ -200,6 +200,10 @@ run --eof '#bind gives up waiting for a key at the end of the input' \
     '#bind foo=bar'
 has '#please press the key "foo" : #cannot get the key; giving up'
 
+run --bind '#bind names the keys pressed as the key bindings do' \
+    '#bind foo=bar' "$(printf '\030\177')"
+has '#please press the key "foo" : C-x Backspace'
+
 run 'var deletes an unnamed number variable' '#($3 = "text")
 #(@3 = 5)
 #var @3=
@@ -2226,6 +2230,19 @@ name='the keys typed so far name C-] by its character'
     printf '\007#quit\n'
 } | "$POWWOW" > "$tmp/raw" 2>&1
 grep -Fq 'C-]-' "$tmp/raw" || fail 'expected C-]-'
+
+# the keys typed so far name the keys with names of their own, as
+# Backspace for 0177
+name='the keys typed so far name Backspace'
+: > "$tmp/raw"
+{
+    printf '#bind foo ^X^?x=#print ("y")\n'
+    sleep 0.3
+    printf '\030\177'
+    sleep 1.5
+    printf '\007#quit\n'
+} | "$POWWOW" > "$tmp/raw" 2>&1
+grep -Fq 'C-x Backspace-' "$tmp/raw" || fail 'expected C-x Backspace-'
 
 # resumed after C-z, in a shell with job control in tmux, the input line
 # and the cursor are at the bottom, also after the line took two rows and

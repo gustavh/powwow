@@ -13,6 +13,9 @@ The user-visible changes in each release; those up to 1.3.2 are in
 * Named the control keys that are not letters, such as `C-]` and `C-@`,
   correctly in the keys typed so far and the message of `#interrupted`,
   rather than as `C-}` and ``C-` ``.
+* `#bind` and the keys typed so far name `Backspace`, `Tab`, `Ret`,
+  `LF`, `Esc` and `Space` as the key bindings do, as `Esc Backspace`
+  rather than `esc del`.
 
 ## Changes from 2.0.0 to 2.0.1
 

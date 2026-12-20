@@ -1071,36 +1071,6 @@ static int get_one_char(int timeout)
 }
 
 /*
- * print an escape sequence in human-readably form.
- */
-static void print_seq(char *seq, int len)
-{
-    char buf[6 * CAPLEN + 1];
-    int n = 0;
-    for (; len > 0 && n < (int)sizeof(buf) - 6; --len) {
-        unsigned char ch = *(seq++);
-        if (ch == ASCII_ESC) {
-            n += sprintf(buf + n, "esc ");
-            continue;
-        }
-        if (ch < ' ') {
-            buf[n++] = '^';
-            ch |= '@';
-        }
-        if (ch == ' ')
-            n += sprintf(buf + n, "space ");
-        else if (ch == ASCII_DEL)
-            n += sprintf(buf + n, "del ");
-        else if (ch > ASCII_MAX)
-            n += sprintf(buf + n, "\\%03o ", ch);
-        else
-            n += sprintf(buf + n, "%c ", ch);
-    }
-    buf[n] = '\0';
-    tty_message("%s", buf);
-}
-
-/*
  * return a static pointer to escape sequence made printable, for use in
  * definition-files
  */
@@ -1172,7 +1142,9 @@ static char *read_seq(char *name, int *len)
             seq[i++] = tmp;
     } while (i < CAPLEN - 1 && starts_binding(seq, i));
     *len = i;
-    print_seq(seq, i);
+    char names[CAPLEN * sizeof("Backspace ")];
+    key_names(seq, i, names, sizeof(names));
+    tty_message("%s", names);
 
     tty_putc('\n');
     if (seq[0] >= ' ' && seq[0] <= '~') {

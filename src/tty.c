@@ -147,14 +147,50 @@ static bool tty_started;        /* ttybsave holds the state to restore */
 static bool tty_gone = false;
 
 /*
- * write the name of the control code 'c', as "C-a" for 1 or "C-@" for 0,
- * into 'buf' of 'size' bytes; return the length of the name, as snprintf
+ * write the name of the key that sends the byte 'c', as "C-a", "Tab" or
+ * "x", or a backslash and its octal code above 0177, into 'buf' of 'size'
+ * bytes; return its length, as snprintf
  */
-int tty_ctrl_name(char *buf, size_t size, unsigned char c)
+int key_name(char *buf, size_t size, unsigned char c)
 {
-    assert(c < ' ');
-    return snprintf(buf, size, "C-%c",
-                    (c >= 1 && c <= 26 ? c + 'a' - 1 : c | '@'));
+    const char *name;
+    switch (c) {
+    case '\t':      name = "Tab";       break;
+    case '\n':      name = "LF";        break;
+    case '\r':      name = "Ret";       break;
+    case ASCII_ESC: name = "Esc";       break;
+    case ' ':       name = "Space";     break;
+    case ASCII_DEL: name = "Backspace"; break;
+    default:
+        if (c < ' ')
+            return snprintf(buf, size, "C-%c",
+                            (c >= 1 && c <= 26 ? c + 'a' - 1 : c | '@'));
+        if (c > ASCII_MAX)
+            return snprintf(buf, size, "\\%03o", c);
+        return snprintf(buf, size, "%c", c);
+    }
+    return snprintf(buf, size, "%s", name);
+}
+
+/*
+ * write the names of the 'len' keys of 'seq', as "C-x 8", into 'buf' of
+ * 'size' bytes, as many as fit whole
+ */
+void key_names(const char *seq, int len, char *buf, size_t size)
+{
+    size_t n = 0;
+    *buf = '\0';
+    for (int i = 0; i < len; ++i) {
+        size_t start = n;
+        if (i > 0 && n + 1 < size)
+            buf[n++] = ' ';
+        size_t w = key_name(buf + n, size - n, seq[i]);
+        if (n + w >= size) {
+            buf[start] = '\0';
+            break;
+        }
+        n += w;
+    }
 }
 
 /*
@@ -163,16 +199,11 @@ int tty_ctrl_name(char *buf, size_t size, unsigned char c)
  */
 const char *tty_intr_key(void)
 {
-    static char name[8];
+    static char name[sizeof("Backspace")];  /* the longest key_name */
     unsigned char c = ttybsave.c_cc[VINTR];
     if (c == _POSIX_VDISABLE)
         return "the interrupt key";
-    if (c < ' ')
-        tty_ctrl_name(name, sizeof(name), c);
-    else if (c == ASCII_DEL)
-        return "Backspace";
-    else
-        snprintf(name, sizeof(name), "%c", c);
+    key_name(name, sizeof(name), c);
     return name;
 }
 

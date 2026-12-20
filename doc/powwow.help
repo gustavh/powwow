@@ -325,7 +325,8 @@ cancel on its own: ‘C-g’ or ‘Esc Esc Esc’ does. ‘C-<key>’ means pres
 control at the same time as <key>. When a key, such as ‘C-x’, starts a
 longer key sequence, the keys typed so far are shown after the input
 line if the next key does not follow in a second, and ‘C-h’ after them,
-as ‘C-x C-h’, lists the key bindings that start with them.
+as ‘C-x C-h’, lists the key bindings that start with them. ‘#bind’ and
+‘#rebind’ show them too, after their request for a key.
 If your terminal has arrow keys, they are set for default to move cursor and to
 step around history.
 @delim

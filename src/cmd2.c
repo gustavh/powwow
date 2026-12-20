@@ -38,6 +38,7 @@
 #include "tty.h"
 #include "eval.h"
 #include "cmd2.h"
+#include "width.h"
 
 /* show the alias 'p' as #alias defines it */
 static void show_alias(const aliasnode *p)
@@ -1123,6 +1124,22 @@ static bool starts_binding(const char *seq, int len, const keynode *except)
 }
 
 /*
+ * show the names of the 'len' keys of 'seq', and a dash, after
+ * 'request', if they fit on its row; return whether they do
+ */
+static bool show_seq_hint(const char *request, const char *seq, int len)
+{
+    char names[CAPLEN * sizeof("Backspace ")];
+    key_names(seq, len, names, sizeof(names));
+    if (utf8_width(request, strlen(request)) + utf8_width(names, strlen(names))
+        + 1 >= cols_1)
+        return false;
+    tty_message("%s-", names);
+    tty_flush();
+    return true;
+}
+
+/*
  * read a single escape sequence from the keyboard
  * prompting user for it; return static pointer; keys that only the
  * binding 'except', which is being rebound, starts with do not wait for
@@ -1132,13 +1149,29 @@ static char *read_seq(char *name, int *len, const keynode *except)
 {
     static char seq[CAPLEN];
 
-    message_printf("#please press the key \"%s\" : ", name);
+    char request[BUFSIZE];
+    snprintf(request, sizeof(request), "#please press the key \"%s\" : ",
+             name);
+    message_printf("%s", request);
     tty_flush();
 
     int i = 0;
     do {
-        /* the next key, waiting for it after a prefix such as C-x */
-        int tmp = get_one_char(0);
+        /* the next key, waiting for it after a prefix such as C-x, and
+         * showing the keys so far, as "C-x-", if it does not come soon */
+        int tmp = i > 0 ? get_one_char(TYPED_HINT_DELAY) : -1;
+        bool hint = false;
+        if (tmp < 0) {
+            if (i > 0)
+                hint = show_seq_hint(request, seq, i);
+            tmp = get_one_char(0);
+        }
+        if (hint) {
+            /* erase the hint, on the row of the request, writing it again */
+            tty_puts(tty_begoln);
+            tty_message("%s", request);
+            tty_puts(tty_clreoln);
+        }
         if (tmp < 0) {
             tty_message("#cannot get the key; giving up\n");
             return NULL;

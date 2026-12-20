@@ -108,6 +108,8 @@ static_assert(MAX_CONNECTS <= UCHAR_MAX, "MAX_CONNECTS must fit in a byte");
 #define FLASHDELAY      500     /* time of parentheses flash in millisecs */
 #define KBD_TIMEOUT     100     /* timeout for keyboard read in millisecs;
                                  * hope it's enough also for very slow lines */
+#define TYPED_HINT_DELAY 1000   /* millisecs to wait for the next key before
+                                 * showing the keys typed so far */
 
 #define MAX_STACK       100     /* maximum number of nested
                                  * action, alias, #for or #while;

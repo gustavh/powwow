@@ -5,6 +5,10 @@ The user-visible changes in each release; those up to 1.3.2 are in
 
 ## Changes from 2.0.1 to 2.0.2 (unreleased)
 
+* `#bind` and `#rebind` show the keys typed so far, as `C-x 8-`, after
+  their request for a key when the next key does not follow in a
+  second, as the input line does.
+
 ### Bug fixes
 
 * Fixed a backtick escaping the `;`, `=` or space after it, unlike what

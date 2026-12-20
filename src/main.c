@@ -1059,9 +1059,6 @@ static int nchars;              /* number of them */
 static vtime typed_time;        /* when the last of them was typed */
 static bool typed_shown;        /* whether they are shown after the line */
 
-/* the time to wait for the next key before showing the keys typed so far */
-enum { TYPED_HINT_DELAY = 1000 };
-
 /* the milliseconds left before showing the keys typed so far, or -1 */
 static int typed_hint_wait(void)
 {

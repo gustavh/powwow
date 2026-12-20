@@ -1721,6 +1721,25 @@ name='#rebind waits for the rest of a key after a prefix such as C-x'
 sed -e "s/$esc/<ESC>/g" -e "s/$cr//g" "$tmp/raw" > "$tmp/out"
 has '#redefined key: C-x-8-e-e ^X8ex=&insert-emoji'
 
+# the keys typed so far, after a second, as after the input line
+name='#rebind shows the keys typed so far after a prefix such as C-x'
+: > "$tmp/raw"
+{
+    printf '#rebind C-x-8-e-e\n'
+    wait_for '#please press the key'
+    printf '\0308'
+    sleep 1.5
+    printf 'ex'
+    wait_for '#redefined key'
+    printf '#quit\n'
+} | "$POWWOW" > "$tmp/raw" 2>&1
+# without the clearing to the end of the line after the request
+sed -e "s/$esc\[K//g" -e "s/$cr//g" "$tmp/raw" > "$tmp/out"
+grep -Fq '#please press the key "C-x-8-e-e" : C-x 8-' "$tmp/out" \
+    || fail 'expected C-x 8- after the request'
+grep -Fq '#please press the key "C-x-8-e-e" : C-x 8 e x' "$tmp/out" \
+    || fail 'expected C-x 8 e x after the request'
+
 # the keys that only the key rebound starts with
 name='#rebind makes a key shorter'
 : > "$tmp/raw"

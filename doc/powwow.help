@@ -65,7 +65,9 @@ You can bind most function keys and control keys to enter a command for you
 when the key is pressed. You cannot (yet) redefine a key already used for an
 editing function (such as the arrow keys). <key> is the name of the key you
 want to define; When defining a new key, you will be asked to press it so
-powwow can record the control sequence your terminal sends. Examples:
+powwow can record the control sequence your terminal sends. In a <sequence>,
+‘^A’ to ‘^_’ are the control characters and ‘^?’ is DEL; ‘\u{e9}’ is a
+character by its code point, and ‘\xe9’ or ‘\351’ a byte. Examples:
 
 #bind                                           (lists all key bindings)
 #bind f1=recite scroll of recall                (you'll have to press f1 then)

@@ -11,6 +11,9 @@ The user-visible changes in each release; those up to 1.3.2 are in
 * `\u{...}` takes control characters too, and is an error for a value
   that is no code point.
 * `\xHH` is taken wherever `\ooo` is.
+* `#bind` takes `\u{...}`, and definition files and `#bind` write the
+  characters of a key that are not ASCII so. Definition files are of
+  version 11, which older versions of powwow do not read right.
 
 ### Bug fixes
 

@@ -204,6 +204,17 @@ run '#bind reads an octal escape after another' \
     '#bind foo \035\035=#print ("GO" + "T")' "$(printf '\035\035')"
 has 'GOT'
 
+run '#bind of a byte that is not UTF-8 lists it as \xHH' \
+    '#bind foo \377=bar
+#bind'
+has '#bind foo \xff=bar'
+
+run '#bind of \u{...} that is no code point is an error' \
+    '#bind foo \u{d800}=bar
+#bind'
+has '#error: no such code point: \u{d800}'
+lacks '#bind foo u\{d800\}=bar'
+
 run '#bind reads \xHH as a byte' \
     '#bind foo \x1d\x1D=#print ("GO" + "T")' "$(printf '\035\035')"
 has 'GOT'
@@ -1463,11 +1474,33 @@ if [ -n "$utf8" ]; then
         "#file =$tmp/utf8key.pw
 #bind foo=#print (\"GO\" + \"T\")" "$(printf '\303\241')" '#save
 '
-    grep -Fq '#bind foo \303\241=' "$tmp/utf8key.pw" \
-        || fail 'expected the key in octal in the file'
+    grep -Fq '#bind foo \u{e1}=' "$tmp/utf8key.pw" \
+        || fail 'expected the key as \u{e1} in the file'
+    [ "$(head -n 1 "$tmp/utf8key.pw")" = '#savefile-version 11' ] \
+        || fail 'expected #savefile-version 11'
     run --args "$tmp/utf8key.pw" 'a key of UTF-8 loaded from a file' '' \
         "$(printf '\303\241')"
     has 'GOT'
+
+    printf '%s\n' '#savefile-version 10' \
+        '#bind foo \303\241=#print ("GO" + "T")' > "$tmp/octalkey.pw"
+    run --args "$tmp/octalkey.pw" 'a key of UTF-8 in octal from an old file' \
+        '' "$(printf '\303\241')"
+    has 'GOT'
+
+    run '#bind takes \u{...} in a sequence, and lists it so' \
+        '#bind foo \u{e1}=#print ("GO" + "T")
+#bind' "$(printf '\303\241')"
+    has '#new key binding: foo \u{e1}=#print ("GO" + "T")'
+    has '#bind foo \u{e1}=#print ("GO" + "T")'
+    has 'GOT'
+
+    run --bind '#save writes a key not printable as \u{...}' \
+        "#file =$tmp/bidikey.pw
+#bind foo=bar" "${esc}$(printf '\342\200\256')" '#save
+'
+    grep -Fq '#bind foo ^[\u{202e}=bar' "$tmp/bidikey.pw" \
+        || fail 'expected the key as ^[\u{202e} in the file'
 
     run --bind '#bind names a key of UTF-8 not printable by its code point' \
         '#bind foo=bar' "${esc}$(printf '\342\200\256')"
@@ -2173,7 +2206,7 @@ done
 grep -Fxq '#option editor=from-session' "$tmp/live.conf" \
     || fail 'expected the editor in the user-wide settings file at once'
 # as the launcher writes it: a new file in its place
-printf '#savefile-version 10\n#option pager=from-file\n#hilite messages bold\n' \
+printf '#savefile-version 11\n#option pager=from-file\n#hilite messages bold\n' \
     > "$tmp/live.new"
 mv "$tmp/live.new" "$tmp/live.conf"
 touch "$tmp/live-go"
@@ -2194,7 +2227,7 @@ grep -Fxq '#message highlighting is now on (user-wide default)' "$tmp/out" \
 
 # "# " starts a comment, up to the next ;, typed, in a definition file and
 # in a file that #exe reads
-printf '%s\n' '#savefile-version 10' '#reset bind' '# a comment; #alias good=x' \
+printf '%s\n' '#savefile-version 11' '#reset bind' '# a comment; #alias good=x' \
     '#' '  # indented' > "$tmp/comments"
 printf '%s\n' '# a comment, "not run"' '# (@1 = 5)' \
     '# then; #print ("run" + %@1)' > "$tmp/cmds"
@@ -2211,7 +2244,7 @@ has 'typed'
 # #option info in a definition file takes effect at its end, so that the
 # lines after it, such as those of #option that #save splits, do not
 # report what they do
-printf '%s\n' '#savefile-version 10' '#reset bind' '#option +info' \
+printf '%s\n' '#savefile-version 11' '#reset bind' '#option +info' \
     '#alias quiet=x' '#option +reprint' '#option -info' '#option info' \
     > "$tmp/info.pw"
 run '#option info in a definition file takes effect at its end' \
@@ -2222,7 +2255,7 @@ lacks '#option reprint is now on'
 lacks '#option info is now on'
 has '#settings loaded from file'
 joined | grep -q -e ' +info' || fail 'expected #option +info'
-printf '%s\n' '#savefile-version 10' '#reset bind' '#option +info' \
+printf '%s\n' '#savefile-version 11' '#reset bind' '#option +info' \
     '#option -info' > "$tmp/info.pw"
 run '#option -info after +info in a definition file' \
     "#load $tmp/info.pw
@@ -4499,7 +4532,7 @@ EOF
         sleep 0.01
         i=$((i + 1))
     done
-    printf '#savefile-version 10\n#host 127.0.0.1 %s --no-tls\n' \
+    printf '#savefile-version 11\n#host 127.0.0.1 %s --no-tls\n' \
         "$(cat "$tmp/port")" > "$tmp/identify.pw"
     printf '#init ={ #identify ; look}\n' >> "$tmp/identify.pw"
     : > "$tmp/raw"

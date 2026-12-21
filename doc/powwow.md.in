@@ -853,6 +853,10 @@ be asked to press it so powwow can record the control sequence
 your terminal sends.
 If you want, you can specify the control sequence directly in the `#bind`
 command instead of having to press the key on your keyboard.
+In a sequence, `^A` to `^_` are the control characters and `^?` is DEL;
+`\u{e9}` is a character by its code point, and `\xe9` or `\351` a byte.
+Definition files write the sequences so, a character that is not ASCII
+as `\u{...}`.
 
 Examples:
 

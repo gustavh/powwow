@@ -25,6 +25,7 @@
 #include <sys/time.h>
 #include <unistd.h>
 #include <errno.h>
+#include <inttypes.h>
 
 #include "defines.h"
 #include "main.h"
@@ -39,6 +40,7 @@
 #include "eval.h"
 #include "cmd2.h"
 #include "width.h"
+#include "charset.h"
 
 /* show the alias 'p' as #alias defines it */
 static void show_alias(const aliasnode *p)
@@ -957,7 +959,7 @@ void parse_substitute(char *str)
 /*
  * turn ASCII description of a sequence
  * into raw escape sequence
- * return pointer to end of ASCII description
+ * return pointer to end of ASCII description, or NULL after an error
  */
 static char *unescape_seq(char *buf, char *seq, int *seqlen)
 {
@@ -992,11 +994,26 @@ static char *unescape_seq(char *buf, char *seq, int *seqlen)
             break;
         case ESCSINGLE:
         case ESCAPE: {
+            int len = strlen(seq);
+            uint32_t cp = 0;
+            int chars = (state == ESCSINGLE && c == 'u'
+                         ? char_escape_len(seq, len, &cp)
+                         : 0);
+            if (chars < 0) {
+                wrap_printf("#error: no such code point: \\%.*s", -chars,
+                            seq);
+                return NULL;
+            }
             unsigned char value;
-            int n = (state == ESCSINGLE
-                     ? byte_escape_len(seq, strlen(seq), &value)
+            int n = (state == ESCSINGLE && chars == 0
+                     ? byte_escape_len(seq, len, &value)
                      : 0);
-            if (n > 0) {
+            if (chars > 0) {
+                /* never longer in UTF-8 than the escape */
+                buf += utf8_put(cp, buf);
+                seq += chars - 1;
+                state = NORM;
+            } else if (n > 0) {
                 *(buf++) = value;
                 seq += n - 1;
                 state = NORM;
@@ -1073,25 +1090,19 @@ static int get_one_char(int timeout)
 
 /*
  * return a static pointer to escape sequence made printable, for use in
- * definition-files
+ * definition-files: control characters as ^X, DEL as ^?, a character that
+ * is not ASCII as \u{e9}, and a byte that is not valid UTF-8 as \xHH
  */
 char *seq_name(char *seq, int len)
 {
     static char buf[CAPLEN * 4];
     char *p = buf;
-    /*
-     * rules: control chars are written as ^X, where
-     * X is char | 64
-     *
-     * codes > 0x80  ==>  octal \012
-     *
-     * special case: DEL is written ^?
-     */
-    while (len-- != 0) {
-        unsigned char c = *seq++;
+    while (len > 0) {
+        unsigned char c = *seq;
         if (c == '^' || (c != 0 && strchr(SPECIAL_CHARS, c) != NULL))
             *(p++) = ESC;
 
+        int bytes = 1;
         if (c < ' ') {
             *(p++) = '^';
             *(p++) = c | '@';
@@ -1099,11 +1110,17 @@ char *seq_name(char *seq, int len)
             *(p++) = '^';
             *(p++) = '?';
         } else if (c > ASCII_MAX) {
-            sprintf(p, "\\%03o", c);
-            p += strlen(p);
+            uint32_t cp;
+            bytes = utf8_get(seq, len, &cp);
+            if (bytes > 1)
+                p += sprintf(p, "\\u{%" PRIx32 "}", cp);
+            else
+                p += sprintf(p, "\\x%02x", c);
         } else {
             *(p++) = c;
         }
+        seq += bytes;
+        len -= bytes;
     }
     *p = '\0';
     return buf;
@@ -1367,6 +1384,8 @@ static void parse_bind_noninteractive(char *arg)
     char rawseq[CAPLEN];
     int seqlen;
     p = unescape_seq(rawseq, p, &seqlen);
+    if (p == NULL)
+        return;
     if (p[0] == '\0' || p[1] == '\0') {
         wrap_printf("#syntax error: \"#bind %s %s\"", arg, seq);
         return;
@@ -1498,7 +1517,8 @@ void parse_rebind(char *arg)
         if (seq == NULL)
             return;
     } else {
-        unescape_seq(rawseq, seq, &seqlen);
+        if (unescape_seq(rawseq, seq, &seqlen) == NULL)
+            return;
         seq = rawseq;
     }
 

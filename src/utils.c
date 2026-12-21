@@ -52,7 +52,7 @@
 #include "secret.h"
 
 enum {
-    SAVEFILEVER = 10,           /* current version */
+    SAVEFILEVER = 11,           /* current version */
     UTF8_SAVEFILEVER = 8,       /* version when files became UTF-8 */
 };
 
@@ -302,7 +302,7 @@ int byte_escape_len(const char *s, int len, unsigned char *value)
  * there is none, and minus its length if the hex digits of \u{XXXX} are
  * not a scalar value, such as a surrogate
  */
-static int char_escape_len(const char *s, int len, uint32_t *cp)
+int char_escape_len(const char *s, int len, uint32_t *cp)
 {
     if (len < 4 || (s[0] != 'u' && s[0] != 'N') || s[1] != '{')
         return 0;

@@ -148,8 +148,8 @@ static bool tty_gone = false;
 
 /*
  * write the name of the key that sends the byte 'c', as "C-a", "Tab" or
- * "x", or a backslash and its octal code above 0177, into 'buf' of 'size'
- * bytes; return its length, as snprintf
+ * "x", or as \xHH above 0x7f, into 'buf' of 'size' bytes; return its
+ * length, as snprintf
  */
 int key_name(char *buf, size_t size, unsigned char c)
 {
@@ -166,7 +166,7 @@ int key_name(char *buf, size_t size, unsigned char c)
             return snprintf(buf, size, "C-%c",
                             (c >= 1 && c <= 26 ? c + 'a' - 1 : c | '@'));
         if (c > ASCII_MAX)
-            return snprintf(buf, size, "\\%03o", c);
+            return snprintf(buf, size, "\\x%02x", c);
         return snprintf(buf, size, "%c", c);
     }
     return snprintf(buf, size, "%s", name);

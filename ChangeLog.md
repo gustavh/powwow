@@ -14,9 +14,11 @@ The user-visible changes in each release; those up to 1.3.2 are in
 * `#bind` takes `\u{...}`, and definition files and `#bind` write the
   characters of a key that are not ASCII so. Definition files are of
   version 11, which older versions of powwow do not read right.
+* Control characters in definition files are written as `\xHH`.
 
 ### Bug fixes
 
+* Fixed `#alias` listing a name that is not ASCII as a different name.
 * Fixed a key with a character that is not ASCII not working once
   saved and loaded again.
 * Fixed the installed headers needing `config.h`, which only the source

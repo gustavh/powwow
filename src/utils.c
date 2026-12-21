@@ -26,6 +26,7 @@
 #include <signal.h>
 #include <time.h>
 #include <stdint.h>
+#include <inttypes.h>
 #ifdef HAVE_FLOCK
 #  include <sys/file.h>
 #endif
@@ -891,10 +892,10 @@ ptr *ptrmescape(ptr *dst, const char *src, int srclen, bool append)
         if (srclen == 0)
             break;
 
-        /* write control characters as \ooo, but non-ASCII UTF-8 as
-         * is: \ooo reads back as an ISO 8859-1 character */
+        /* write control characters as \xHH, but non-ASCII UTF-8 as
+         * is: \xHH reads back as an ISO 8859-1 character */
         if ((byte)*src < ' ' || *src == ASCII_DEL) {
-            sprintf(p, "\\%03hho", *src++);
+            sprintf(p, "\\x%02x", (byte)*src++);
             int n = strlen(p);
             dst->len += n;
             p += n;
@@ -943,9 +944,19 @@ void escape_specials(char *dst, const char *src)
         if (*src == '\0')
             break;
 
-        if (*src < ' ' || *src > '~') {
-            sprintf(dst, "\\%03hho", *src++);
-            dst += strlen(dst);
+        unsigned char c = *src;
+        if (c > ASCII_MAX) {
+            /* \xHH would read back as an ISO 8859-1 character */
+            uint32_t cp;
+            int bytes = utf8_get(src, strlen(src), &cp);
+            if (bytes > 1)
+                dst += sprintf(dst, "\\u{%" PRIx32 "}", cp);
+            else
+                dst += sprintf(dst, "\\x%02x", c);
+            src += bytes;
+        } else if (c < ' ' || c == ASCII_DEL) {
+            dst += sprintf(dst, "\\x%02x", c);
+            ++src;
         } else {
             if (state == ESCAPE || strchr(SPECIAL_CHARS, *src) != NULL)
                 *dst++ = ESC;

@@ -215,6 +215,13 @@ run '#bind of \u{...} that is no code point is an error' \
 has '#error: no such code point: \u{d800}'
 lacks '#bind foo u\{d800\}=bar'
 
+run '#save writes a control character in a name as \xHH' \
+    "#file =$tmp/ctrlname.pw
+#alias a\\x01b=hi
+#save"
+grep -Fq 'a\x01b' "$tmp/ctrlname.pw" \
+    || fail 'expected the name as a\x01b in the file'
+
 run '#bind reads \xHH as a byte' \
     '#bind foo \x1d\x1D=#print ("GO" + "T")' "$(printf '\035\035')"
 has 'GOT'
@@ -1501,6 +1508,13 @@ if [ -n "$utf8" ]; then
 '
     grep -Fq '#bind foo ^[\u{202e}=bar' "$tmp/bidikey.pw" \
         || fail 'expected the key as ^[\u{202e} in the file'
+
+    run '#alias lists a name of UTF-8 as \u{...}, which reads back' \
+        '#alias é=say hi
+#alias
+#alias \u{e9}=say there'
+    has '#alias \u{e9}@*=say hi'
+    has "#changed alias in group '*': é=say there"
 
     run --bind '#bind names a key of UTF-8 not printable by its code point' \
         '#bind foo=bar' "${esc}$(printf '\342\200\256')"

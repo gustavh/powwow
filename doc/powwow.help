@@ -307,7 +307,8 @@ code point, such as ‘U+2014’, and inserts the character; the name can be
 edited like the input line. Each word typed can be the start of a word of
 the name, as ‘gr sm al’ for ‘greek small letter alpha’. ‘Tab’ completes the
 name, and lists the names when pressed again.
-In text, ‘\N{em dash}’ and ‘\u{2014}’ insert a character the same way.
+In text, ‘\N{em dash}’ and ‘\u{2014}’ insert a character the same way;
+‘\u{...}’ takes control characters too, as ‘\u{1b}’ for escape.
 ‘C-x 8 e e’ reads the name of an emoji, such as ‘thumbs up’ or
 ‘flag: Sweden’, the same way; the words of its group, such as ‘food’ or
 ‘animal’, match too.

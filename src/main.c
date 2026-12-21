@@ -2795,7 +2795,8 @@ static void run_instruction(char *line, bool silent, bool subs,
         /* map_walk() takes only one word */
         if (!subs && !jit_subs)
             unescape(line);
-        send_line(line, silent);
+        if (!real_error())
+            send_line(line, silent);
     }
 }
 

@@ -266,10 +266,23 @@ char *(first_regular)(const char *p, char c)
     return (char *)p;
 }
 
+/* the value of the hex digit 'c', or -1 if it is none */
+static int hex_digit(char c)
+{
+    if (c >= '0' && c <= '9')
+        return c - '0';
+    if (c >= 'a' && c <= 'f')
+        return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F')
+        return c - 'A' + 10;
+    return -1;
+}
+
 /*
  * the length of the escape \u{XXXX} or \N{name} at 's', after its
  * backslash, of at most 'len' bytes, setting its character in 'cp'; 0 if
- * there is none
+ * there is none, and minus its length if the hex digits of \u{XXXX} are
+ * not a scalar value, such as a surrogate
  */
 static int char_escape_len(const char *s, int len, uint32_t *cp)
 {
@@ -280,10 +293,18 @@ static int char_escape_len(const char *s, int len, uint32_t *cp)
         return 0;
     size_t n = end - (s + 2);
     if (s[0] == 'u') {
+        uint32_t value = 0;
         for (size_t i = 0; i < n; ++i) {
-            if (!isxdigit((unsigned char)s[2 + i]))
+            int digit = hex_digit(s[2 + i]);
+            if (digit < 0)
                 return 0;
+            if (value <= UNICODE_MAX)
+                value = value * 16 + digit;
         }
+        if (!unicode_is_scalar(value))
+            return -(int)(end + 1 - s);
+        *cp = value;
+        return end + 1 - s;
     }
     uint32_t cps[CHARNAME_MAX];
     if (charname_lookup(namesfile, s + 2, n, cps) != 1)
@@ -329,8 +350,14 @@ int memunescape(char *p, int lenp, bool raw)
                 ++s;
                 --lenp;
             } else {
-                uint32_t cp;
+                uint32_t cp = 0;
                 int n = state == ESCSINGLE ? char_escape_len(s, lenp, &cp) : 0;
+                if (n < 0) {
+                    wrap_printf("#error: no such code point: \\%.*s", -n,
+                                s);
+                    error = SYNTAX_ERROR;
+                    n = 0;
+                }
                 if (n > 0) {
                     /* a character by code point or name, never longer in
                      * UTF-8 than its escape */

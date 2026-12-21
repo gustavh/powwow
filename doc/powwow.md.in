@@ -295,7 +295,9 @@ octal code (here, e with an acute accent), except in `#rawsend` and
 `#rawprint`, where they denote a raw byte. Escapes like `\u{e9}` and
 `\N{latin small letter e with acute}` denote the character with that
 Unicode code point or name, in any command; case, and spaces and hyphens,
-do not matter in names.
+do not matter in names. A code point can be any but a surrogate, up to
+U+10FFFF, control characters included: `\u{1b}` is escape. One that is
+none, such as `\u{d800}`, is an error, and the line is not run.
 
 ## What powwow tells the MUD
 

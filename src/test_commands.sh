@@ -1616,6 +1616,18 @@ envelope" ] || fail "en dash, en quad, en space and envelope are not first"
         '#print ("x\N{em dash}y \u{e9} \N{U+263A} \N{nosuch}")'
     has 'x—y é ☺ N{nosuch}'
 
+    run '\u{...} takes control characters' \
+        '#if ("\u{1b}\u{85}" == "\033\205") #print ("same")'
+    has 'same'
+
+    run '\u{...} of a surrogate or beyond U+10FFFF is an error' \
+        '#print ("a");#print ("\u{d800}");#print ("b")
+#print ("\u{110000}")'
+    has '#error: no such code point: \u{d800}'
+    has '#error: no such code point: \u{110000}'
+    has 'a'
+    lacks 'b'
+
     # a read that gives no key, as of the start of a character here, or of
     # the release of a key in win32-input-mode, does not keep C-c from
     # quitting when pressed again

@@ -8,6 +8,8 @@ The user-visible changes in each release; those up to 1.3.2 are in
 * `#bind` and `#rebind` show the keys typed so far, as `C-x 8-`, after
   their request for a key when the next key does not follow in a
   second, as the input line does.
+* `\u{...}` takes control characters too, and is an error for a value
+  that is no code point.
 
 ### Bug fixes
 

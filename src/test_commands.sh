@@ -200,6 +200,10 @@ run --eof '#bind gives up waiting for a key at the end of the input' \
     '#bind foo=bar'
 has '#please press the key "foo" : #cannot get the key; giving up'
 
+run '#bind reads an octal escape after another' \
+    '#bind foo \035\035=#print ("GO" + "T")' "$(printf '\035\035')"
+has 'GOT'
+
 run --bind '#bind names the keys pressed as the key bindings do' \
     '#bind foo=bar' "$(printf '\030\177')"
 has '#please press the key "foo" : C-x Backspace'
@@ -1442,6 +1446,17 @@ if [ -n "$utf8" ]; then
     run --bind '#bind names a key of UTF-8 as its character' \
         '#bind foo=bar' "${esc}$(printf '\303\241')"
     has '#please press the key "foo" : Esc á'
+
+    run --bind '#save writes a key of UTF-8 that loads back' \
+        "#file =$tmp/utf8key.pw
+#bind foo=#print (\"GO\" + \"T\")" "$(printf '\303\241')" '#save
+'
+    grep -Fq '#bind foo \303\241=' "$tmp/utf8key.pw" \
+        || fail 'expected the key in octal in the file'
+    run --args "$tmp/utf8key.pw" 'a key of UTF-8 loaded from a file' '' \
+        "$(printf '\303\241')"
+    has 'GOT'
+
     run --bind '#bind names a key of UTF-8 not printable by its code point' \
         '#bind foo=bar' "${esc}$(printf '\342\200\256')"
     has '#please press the key "foo" : Esc U+202E'

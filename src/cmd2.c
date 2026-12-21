@@ -1001,6 +1001,7 @@ static char *unescape_seq(char *buf, char *seq, int *seqlen)
                             | ((seq[1] - '0') << 3)
                             | (seq[2] - '0'));
                 seq += 2;
+                state = NORM;
             } else {
                 *(buf++) = c;
                 if (c == ESC)

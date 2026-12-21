@@ -11,6 +11,8 @@ The user-visible changes in each release; those up to 1.3.2 are in
 
 ### Bug fixes
 
+* Fixed a key with a character that is not ASCII not working once
+  saved and loaded again.
 * Fixed the installed headers needing `config.h`, which only the source
   tree of powwow has, so that modules built outside it compile again.
 * Fixed `#var $x=<file` and `#var $x=!command` taking the text they read

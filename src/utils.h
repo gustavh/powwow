@@ -31,6 +31,7 @@ void sgr_prompt_commit(const char *text, size_t len);
 
 void ptrunescape(ptr *p);
 int memunescape(char *p, int lenp, bool raw);
+int byte_escape_len(const char *s, int len, unsigned char *value);
 extern bool raw_escapes;
 char *strip_end(char *s);
 void squeeze_spaces(char *s);

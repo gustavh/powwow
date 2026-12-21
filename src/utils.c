@@ -279,6 +279,24 @@ static int hex_digit(char c)
 }
 
 /*
+ * the length of the escape \ooo or \xHH at 's', after its backslash, of
+ * at most 'len' bytes, setting its value in 'value'; 0 if there is none
+ */
+int byte_escape_len(const char *s, int len, unsigned char *value)
+{
+    if (len >= 3 && is_odigit(s[0]) && is_odigit(s[1]) && is_odigit(s[2])) {
+        *value = (((s[0] - '0') << 6) | ((s[1] - '0') << 3) | (s[2] - '0'));
+        return 3;
+    }
+    if (len >= 3 && s[0] == 'x' && hex_digit(s[1]) >= 0
+        && hex_digit(s[2]) >= 0) {
+        *value = hex_digit(s[1]) * 16 + hex_digit(s[2]);
+        return 3;
+    }
+    return 0;
+}
+
+/*
  * the length of the escape \u{XXXX} or \N{name} at 's', after its
  * backslash, of at most 'len' bytes, setting its character in 'cp'; 0 if
  * there is none, and minus its length if the hex digits of \u{XXXX} are
@@ -358,25 +376,25 @@ int memunescape(char *p, int lenp, bool raw)
                     error = SYNTAX_ERROR;
                     n = 0;
                 }
+                unsigned char c = 0;
+                int bytes = (state == ESCSINGLE && n == 0
+                             ? byte_escape_len(s, lenp, &c)
+                             : 0);
                 if (n > 0) {
                     /* a character by code point or name, never longer in
                      * UTF-8 than its escape */
                     p += utf8_put(cp, p);
                     s += n;
                     lenp -= n;
-                } else if (state == ESCSINGLE && lenp >= 3
-                           && is_odigit(s[0]) && is_odigit(s[1])
-                           && is_odigit(s[2])) {
-                    int c = (((s[0] - '0') << 6) | ((s[1] - '0') << 3)
-                             | (s[2] - '0'));
-                    /* \ooo is an ISO 8859-1 character, unless raw; either
-                     * way, the output does not overtake the input */
+                } else if (bytes > 0) {
+                    /* \ooo or \xHH is an ISO 8859-1 character, unless raw;
+                     * either way, the output does not overtake the input */
                     if (raw)
                         *p++ = c;
                     else
-                        p += utf8_put(c & 0xff, p);
-                    s += 3;
-                    lenp -= 3;
+                        p += utf8_put(c, p);
+                    s += bytes;
+                    lenp -= bytes;
                 } else {
                     *p++ = *s++;
                     --lenp;

@@ -10,6 +10,7 @@ The user-visible changes in each release; those up to 1.3.2 are in
   second, as the input line does.
 * `\u{...}` takes control characters too, and is an error for a value
   that is no code point.
+* `\xHH` is taken wherever `\ooo` is.
 
 ### Bug fixes
 

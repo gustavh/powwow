@@ -204,6 +204,18 @@ run '#bind reads an octal escape after another' \
     '#bind foo \035\035=#print ("GO" + "T")' "$(printf '\035\035')"
 has 'GOT'
 
+run '#bind reads \xHH as a byte' \
+    '#bind foo \x1d\x1D=#print ("GO" + "T")' "$(printf '\035\035')"
+has 'GOT'
+
+run '\xHH is the character \ooo is, and \x with fewer digits is text' \
+    '#if ("\xe9\x41" == "\351A") #print ("same")
+#print ("[\x4|\xg1]")
+#rawprint [\x41]\012'
+has 'same'
+has '[x4|xg1]'
+has '[A]'
+
 run --bind '#bind names the keys pressed as the key bindings do' \
     '#bind foo=bar' "$(printf '\030\177')"
 has '#please press the key "foo" : C-x Backspace'

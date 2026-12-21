@@ -991,16 +991,14 @@ static char *unescape_seq(char *buf, char *seq, int *seqlen)
             state = NORM;
             break;
         case ESCSINGLE:
-        case ESCAPE:
-            /*
-             * \012 ==> octal number
-             */
-            if (state == ESCSINGLE && is_odigit(seq[0])
-                && is_odigit(seq[1]) && is_odigit(seq[2])) {
-                *(buf++) = (((seq[0] - '0') << 6)
-                            | ((seq[1] - '0') << 3)
-                            | (seq[2] - '0'));
-                seq += 2;
+        case ESCAPE: {
+            unsigned char value;
+            int n = (state == ESCSINGLE
+                     ? byte_escape_len(seq, strlen(seq), &value)
+                     : 0);
+            if (n > 0) {
+                *(buf++) = value;
+                seq += n - 1;
                 state = NORM;
             } else {
                 *(buf++) = c;
@@ -1010,6 +1008,7 @@ static char *unescape_seq(char *buf, char *seq, int *seqlen)
                     state = NORM;
             }
             break;
+        }
         default:
             break;
         }

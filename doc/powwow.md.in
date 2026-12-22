@@ -759,7 +759,7 @@ Example:
 
 ```
 #action >reply ^$1 tells you={#print;#add $1}
-		(from now on, you can use TAB to complete that name)
+		(from now on, you can use Tab to complete that name)
 ```
 
 ### Add a text or expression to the static word completion list
@@ -2734,8 +2734,8 @@ the whole history, one step at time (see "Command line editing" below
 in the text for details about editing keys).
 
 Another way to find a certain line in the history is to type the first
-few chars of it, and then press M-TAB to tell powwow to complete the
-line for you. If you hit M-TAB repeatedly, powwow will cycle
+few chars of it, and then press `M-Tab` to tell powwow to complete the
+line for you. If you hit `M-Tab` repeatedly, powwow will cycle
 through all the possible completions.
 
 Also, you can use the `#put` command to add a line to history
@@ -2746,8 +2746,8 @@ as if you typed it (see above for help on `#put`).
 Powwow also remembers the last 4096 words you typed from keyboard.
 This list of words is named `word completion list`. If you have already
 typed a long or difficult word, you can type the first few chars of it
-and then press TAB key to ask powwow to complete it for you.
-Again, if you hit TAB repeatedly powwow will cycle through
+and then press `Tab` to ask powwow to complete it for you.
+Again, if you hit `Tab` repeatedly powwow will cycle through
 all the possible completions.
 
 Powwow can also complete the name of any built-in command even if
@@ -2828,8 +2828,8 @@ functions by typing `#bind functions`):
 | (none) | `&insert-string` | insert on command line the specified chars |
 
 M-x means pressing the META or Alt key at the same time as x,
-or pressing and releasing the escape key, then typing x. The former
-way doesn't work on all terminals. As the escape key starts the keys of
+or pressing and releasing `Esc`, then typing x. The former
+way doesn't work on all terminals. As `Esc` starts the keys of
 `M-x`, it does not cancel on its own: `C-g` or `Esc Esc Esc` does.
 
 `C-x` means pressing the Control key at the same time as x.
@@ -2877,7 +2877,7 @@ Another possible use is to enter strange characters or strings:
 does exactly what you expect: insert "Roëntgen" on the input line
 ( ë is the ASCII char (octal)353 or (decimal)234 )
 as if you typed it (of course you could also type the first few chars
-of the name then hit TAB if that name is already in the word completion
+of the name then hit `Tab` if that name is already in the word completion
 list...).
 
 ## Security
